@@ -22,8 +22,8 @@ import java.util.Optional;
 public class AimAngleTeleOp extends LinearOpMode {
     private final LAUNCH_EFFICIENCY = 0.9;
     private final MAX_LAUNCHER_ANGULAR_VELOCITY = 200 * Math.PI; // assuming 6000 RPM max
-    private final LAUNCHER_RADIUS = 4; // inches
-    private final LAUNCHER_HEIGHT = 3; // inches
+    private final LAUNCHER_RADIUS = 0.45; // inches
+    private final LAUNCHER_HEIGHT = 5.25; // inches
     private final TARGET_HEIGHT = 60; // inches
     private final LAUNCH_ANGLE = 85; // degrees
 
@@ -59,6 +59,9 @@ public class AimAngleTeleOp extends LinearOpMode {
         double sinLaunchAngle = Math.sin(LAUNCH_ANGLE);
         double motorSpeedTerm = (MAX_LAUNCHER_ANGULAR_VELOCITY * LAUNCH_EFFICIENCY * LAUNCHER_RADIUS) * 
                                 (MAX_LAUNCHER_ANGULAR_VELOCITY * LAUNCH_EFFICIENCY * LAUNCHER_RADIUS) >> 2;
+        double partOfCosSqrTerm = 2 * (LAUNCHER_HEIGHT - TARGET_HEIGHT);
+        double cosSqrTerm = partOfCosSqrTerm * cosSqrLaunchAngle * motorSpeedTerm;
+        double sinTerm = sinLaunchAngle * motorSpeedTerm;
 
         while (opModeIsActive()) {
             robot.odo.update();
@@ -130,11 +133,11 @@ public class AimAngleTeleOp extends LinearOpMode {
                     telemetry.addData("Bearing / Range", "%.1f deg / %.1f in",
                             cluster.ftcPose.bearing, cluster.ftcPose.range);
                     
+                    double distSqrd = cluster.ftcPose.x * cluster.ftcPose.x + fixedY * fixedY;
+                    
                     fixedY = cluster.ftcPose.y * Math.cos(pitchAngle) - cluster.ftcPose.z * Math.sin(pitchAngle);
-                    shooterPower = Math.sqrt((g * Math.hypot(cluster.ftcPose.x, fixedY) *
-                    Math.hypot(cluster.ftcPose.x, fixedY)) / (motorSpeedTerm * 
-                    ((2 * (LAUNCHER_HEIGHT - TARGET_HEIGHT) * cosSqrLaunchAngle) + 
-                    (Math.hypot(cluster.ftcPose.x, fixedY) * sinLaunchAngle))));
+                    shooterPower = Math.sqrt((g * distSqrd / (
+                    cosSqrTerm + Math.sqrt(distSqrd) * sinLaunchAngle)));
 
                     robot.driveMecanum(0, 0, cluster.ftcPose.bearing, speed);
                 }
