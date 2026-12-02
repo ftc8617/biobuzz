@@ -21,8 +21,8 @@ import java.util.Optional;
 @TeleOp(name = "AimAngle TeleOp", group = "TeleOp")
 public class AimAngleTeleOp extends LinearOpMode {
     private final LAUNCH_EFFICIENCY = 0.9;
-    private final MAX_LAUNCHER_ANGULAR_VELOCITY = 200 * Math.PI; // assuming 6000 RPM max
-    private final LAUNCHER_RADIUS = 0.45; // inches
+    private final MAX_LAUNCHER_ANGULAR_VELOCITY = 193.33 * Math.PI; // assuming 5800 RPM max
+    private final LAUNCHER_RADIUS = 1.42; // inches
     private final LAUNCHER_HEIGHT = 5.25; // inches
     private final TARGET_HEIGHT = 60; // inches
     private final LAUNCH_ANGLE = 85; // degrees
@@ -136,8 +136,9 @@ public class AimAngleTeleOp extends LinearOpMode {
                     double distSqrd = cluster.ftcPose.x * cluster.ftcPose.x + fixedY * fixedY;
                     
                     fixedY = cluster.ftcPose.y * Math.cos(pitchAngle) - cluster.ftcPose.z * Math.sin(pitchAngle);
+
                     shooterPower = Math.sqrt((g * distSqrd / (
-                    cosSqrTerm + Math.sqrt(distSqrd) * sinLaunchAngle)));
+                    cosSqrTerm + Math.sqrt(distSqrd) * sinTerm)));
 
                     robot.driveMecanum(0, 0, cluster.ftcPose.bearing, speed);
                 }
