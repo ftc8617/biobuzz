@@ -56,7 +56,7 @@ public class AimAngleTeleOp extends LinearOpMode {
         waitForStart();
 
         double cosSqrLaunchAngle = Math.cos(LAUNCH_ANGLE) * Math.cos(LAUNCH_ANGLE);
-        double sinLaunchAngle = Math.sin(LAUNCH_ANGLE);
+        double sinLaunchAngle = Math.sin(2 * LAUNCH_ANGLE);
         double motorSpeedTerm = (MAX_LAUNCHER_ANGULAR_VELOCITY * LAUNCH_EFFICIENCY * LAUNCHER_RADIUS) * 
                                 (MAX_LAUNCHER_ANGULAR_VELOCITY * LAUNCH_EFFICIENCY * LAUNCHER_RADIUS) >> 2;
         double partOfCosSqrTerm = 2 * (LAUNCHER_HEIGHT - TARGET_HEIGHT);
