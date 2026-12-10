@@ -55,8 +55,8 @@ public class AimAngleTeleOp extends LinearOpMode {
 
         waitForStart();
 
-        double cosSqrLaunchAngle = Math.cos(LAUNCH_ANGLE) * Math.cos(LAUNCH_ANGLE);
-        double sinLaunchAngle = Math.sin(2 * LAUNCH_ANGLE);
+        double cosSqrLaunchAngle = Math.cos(LAUNCH_ANGLE) * Math.cos(Math.toRadians(LAUNCH_ANGLE));
+        double sinLaunchAngle = Math.sin(Math.toRadians(LAUNCH_ANGLE));
         double motorSpeedTerm = (MAX_LAUNCHER_ANGULAR_VELOCITY * LAUNCH_EFFICIENCY * LAUNCHER_RADIUS) * 
                                 (MAX_LAUNCHER_ANGULAR_VELOCITY * LAUNCH_EFFICIENCY * LAUNCHER_RADIUS) >> 2;
         double partOfCosSqrTerm = 2 * (LAUNCHER_HEIGHT - TARGET_HEIGHT);
@@ -135,7 +135,7 @@ public class AimAngleTeleOp extends LinearOpMode {
                     
                     double distSqrd = cluster.ftcPose.x * cluster.ftcPose.x + fixedY * fixedY;
                     
-                    fixedY = cluster.ftcPose.y * Math.cos(pitchAngle) - cluster.ftcPose.z * Math.sin(pitchAngle);
+                    fixedY = cluster.ftcPose.y * Math.cos(Math.toRadians(pitchAngle)) - cluster.ftcPose.z * Math.sin(2 * Math.toRadians(pitchAngle));
 
                     shooterPower = Math.sqrt((g * distSqrd / (
                     cosSqrTerm + Math.sqrt(distSqrd) * sinTerm)));
