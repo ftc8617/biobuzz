@@ -14,12 +14,11 @@ public class FrontAutoShootTwiceAndPark extends LinearOpMode {
 
     private final RobotHardware robot = new RobotHardware();
     private boolean isAutoSwaying = false;
+    boolean parkOffset = false;
 
     @Override
     public void runOpMode() {
         robot.init(hardwareMap);
-
-        boolean parkOffset = false;
 
         boolean lastSquareButtonUp = false;
         
