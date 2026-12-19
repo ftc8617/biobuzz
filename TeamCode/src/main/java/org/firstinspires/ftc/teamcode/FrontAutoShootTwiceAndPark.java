@@ -75,6 +75,9 @@ public class FrontAutoShootTwiceAndPark extends LinearOpMode {
         setGateFlat();
         setSwaying(false);
 
+        //outtake
+        runIntake(1);
+
         //Approach Flower
         driveTo(-36.2, -33.9, -89.9, 0.3);
         setRampOut();
@@ -122,9 +125,6 @@ public class FrontAutoShootTwiceAndPark extends LinearOpMode {
         telemetry.addLine("Auto Finished!");
         telemetry.update();
         holdPosition(-108.5, -46.6 - (parkOffset ? 18 : 0), 180, 0.4, 100);
-        // If this doesn't work replace + with -
-        // Test before using.
-        // Done
     }
 
     // =========================================================================

@@ -89,9 +89,13 @@ public class BackAutoShootTwiceAndPark extends LinearOpMode {
         setGateFlat();
         setSwaying(false);
 
+        //outtake
+        runIntake(1);
+
       // Get in front of flower
         driveTo(-16.7, 0, 0, .3);
         setRampOut();
+        runIntake(-1);
         driveTo(-16.7, 13.1, 0, .3);
 
         //Get Flower
@@ -121,7 +125,7 @@ public class BackAutoShootTwiceAndPark extends LinearOpMode {
         runIntake(0);
         driveTo(-10.7, -0.1, 0, .3);
         driveTo(-9.3, 50.8 - (parkOffset ? 18 : 0), 0, .3);
-        holdPosition(-9.3, 50.8 - (parkOffset ? 18 : 0), 0.0, 0.4, 300000); 
+        holdPosition(-9.3, 50.8 - (parkOffset ? 18 : 0), 0.0, 0.4, 300000);
         // switch the - to + if this doesn't work. Test before using.
     }
 
