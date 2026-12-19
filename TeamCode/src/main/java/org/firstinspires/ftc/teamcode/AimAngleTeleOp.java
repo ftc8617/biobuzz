@@ -86,7 +86,9 @@ public class AimAngleTeleOp extends LinearOpMode {
             robot.driveMecanum(y, x, rx, speed);
 
             if (gamepad2.square) {
-                tryAim();
+                if (tryAim()) {
+                    gamepad2.rumble(200);
+                }
             }
 
             boolean lastDpadUp = gamepad2.dpad_up;
@@ -186,12 +188,12 @@ public class AimAngleTeleOp extends LinearOpMode {
         visionPortal = builder.build();
     }
 
-    private void tryAim() {
+    private boolean tryAim() {
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
         if (currentDetections.isEmpty()) {
             telemetry.addData("Status", "No targets detected");
-            return;
+            return false;
         }
 
         for (AprilTagDetection detection : currentDetections) {
@@ -223,5 +225,6 @@ public class AimAngleTeleOp extends LinearOpMode {
                 }
             }
         }
+        return true;
     }
 }
