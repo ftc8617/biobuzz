@@ -3,19 +3,6 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
-import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-
-import java.util.List;
-
 @TeleOp(name = "BlueAimTeleOp", group = "TeleOp")
 public class BlueAimTeleOp extends LinearOpMode {
     private static final double DRIVE_NORMAL_MULTIPLIER = 0.65;
@@ -40,14 +27,6 @@ public class BlueAimTeleOp extends LinearOpMode {
     private final double TARGET_HEIGHT = 60; // inches
     private final double LAUNCH_ANGLE = 85; // degrees
 
-    final private Position cameraPosition = new Position(
-            DistanceUnit.INCH, 0, 0, 0, 0);
-    final private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(
-            AngleUnit.DEGREES, 0, -90, 0, 0);
-
-    private AprilTagProcessor aprilTag;
-    private VisionPortal visionPortal;
-
     private final RobotHardware robot = new RobotHardware();
 
     private double shooterPower = 0.0;
@@ -64,8 +43,6 @@ public class BlueAimTeleOp extends LinearOpMode {
     @Override
     public void runOpMode() {
         robot.init(hardwareMap);
-
-        initAprilTag();
 
         robot.odo.resetPosAndIMU();
         sleep(100);
@@ -86,7 +63,7 @@ public class BlueAimTeleOp extends LinearOpMode {
             robot.driveMecanum(y, x, rx, speed);
 
             if (gamepad1.left_bumper) {
-                if (tryAim()) {
+                if (robot.tryAim(telemetry, false)) {
                     gamepad1.rumble(200);
                 }
             }
@@ -170,63 +147,6 @@ public class BlueAimTeleOp extends LinearOpMode {
             lastX2 = gamepad2.x;
         }
 
-        if (visionPortal != null) {
-            visionPortal.close();
-        }
-    }
-    private void initAprilTag() {
-        aprilTag = new AprilTagProcessor.Builder()
-                .setTagLibrary(AprilTagGameDatabase.getCurrentGameTagLibrary())
-                .setCameraPose(cameraPosition, cameraOrientation)
-                .build();
-
-        VisionPortal.Builder builder = new VisionPortal.Builder();
-
-        builder.setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"));
-
-        builder.addProcessor(aprilTag);
-        visionPortal = builder.build();
-    }
-
-    private boolean tryAim() {
-        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-
-        if (currentDetections.isEmpty()) {
-            telemetry.addData("Status", "No targets detected");
-            return false;
-        }
-
-        for (AprilTagDetection detection : currentDetections) {
-            if (detection instanceof AprilTagClusterDetection) {
-                AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
-
-                boolean isMyAlliance = cluster.metadata != null
-                        && cluster.metadata.name != null
-                        && cluster.metadata.name.contains("BLUE");
-                boolean isUpwardFacing = Math.abs(cluster.ftcPose.roll) < 90.0;
-
-                if (isMyAlliance && isUpwardFacing) {
-                    telemetry.addData("Target Cell", cluster.metadata.name);
-                    telemetry.addData("Center Offset (X, Y, Z)", "%.1f, %.1f, %.1f",
-                            cluster.ftcPose.x, cluster.ftcPose.y, cluster.ftcPose.z);
-                    telemetry.addData("Bearing / Range", "%.1f deg / %.1f in",
-                            cluster.ftcPose.bearing, cluster.ftcPose.range);
-
-
-                    double fixedY = cluster.ftcPose.y * Math.cos(Math.toRadians(LAUNCH_ANGLE)) - cluster.ftcPose.z * Math.sin(2 * Math.toRadians(LAUNCH_ANGLE));
-                    double distSqrd = cluster.ftcPose.x * cluster.ftcPose.x + fixedY * fixedY;
-
-                    // inches/s^2
-                    double g = 386.088583;
-                    shooterPower = Math.sqrt((g * distSqrd / (
-                    cosSqrTerm + Math.sqrt(distSqrd) * sinTerm)));
-
-                    robot.driveMecanum(0, 0, cluster.ftcPose.bearing, speed);
-                } else {
-                    return false;
-                }
-            }
-        }
-        return true;
+        robot.closeVisionPortal();
     }
 }

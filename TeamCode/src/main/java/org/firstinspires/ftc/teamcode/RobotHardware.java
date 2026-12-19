@@ -8,8 +8,21 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
-public class RobotHardware {
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
+import java.util.List;
+
+public class RobotHardware {
     private DcMotor frontLeft;
     private DcMotor frontRight;
     private DcMotor backLeft;
@@ -23,6 +36,7 @@ public class RobotHardware {
 
     // Flower Ramp Servo
     private Servo flowerRampServo;
+    private WebcamName limelight;
 
     public GoBildaPinpointDriver odo;
 
@@ -39,6 +53,31 @@ public class RobotHardware {
     private double wallPosition = WALL_FLAT;
     private double rampPosition = RAMP_RETRACTED;
 
+    private double shooterPower = 0.0;
+
+    private final double LAUNCH_EFFICIENCY = 0.9;
+    private final double MAX_LAUNCHER_ANGULAR_VELOCITY = 193.33 * Math.PI; // assuming 5800 RPM max
+    private final double LAUNCHER_RADIUS = 1.42; // inches
+    private final double LAUNCHER_HEIGHT = 5.25; // inches
+    private final double TARGET_HEIGHT = 60; // inches
+    private final double LAUNCH_ANGLE = 85; // degrees
+    private VisionPortal visionPortal;
+    private final double cosSqrLaunchAngle = Math.cos(LAUNCH_ANGLE) * Math.cos(Math.toRadians(LAUNCH_ANGLE));
+    private final double sinLaunchAngle = Math.sin(Math.toRadians(LAUNCH_ANGLE));
+    private final double motorSpeedTerm = (MAX_LAUNCHER_ANGULAR_VELOCITY * LAUNCH_EFFICIENCY * LAUNCHER_RADIUS) *
+         (MAX_LAUNCHER_ANGULAR_VELOCITY * LAUNCH_EFFICIENCY * LAUNCHER_RADIUS) / 4;
+    private final double partOfCosSqrTerm = 2 * (LAUNCHER_HEIGHT - TARGET_HEIGHT);
+    private final double cosSqrTerm = partOfCosSqrTerm * cosSqrLaunchAngle * motorSpeedTerm;
+    private final double sinTerm = sinLaunchAngle * motorSpeedTerm;
+
+    final private Position cameraPosition = new Position(
+            DistanceUnit.INCH, 0, 0, 0, 0);
+    final private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(
+            AngleUnit.DEGREES, 0, -90, 0, 0);
+
+    private AprilTagProcessor aprilTag;
+    public double speed;
+
     public void init(HardwareMap hardwareMap) {
 
         frontLeft  = hardwareMap.get(DcMotor.class, "front_left");
@@ -54,6 +93,8 @@ public class RobotHardware {
 
         // Map the flower ramp
         flowerRampServo = hardwareMap.get(Servo.class, "flower_ramp");
+
+        limelight = hardwareMap.get(WebcamName.class, "Webcam 1");
 
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -104,6 +145,75 @@ public class RobotHardware {
         odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.REVERSED);
         odo.resetPosAndIMU();
+
+        initAprilTag();
+    }
+
+    private void initAprilTag() {
+        aprilTag = new AprilTagProcessor.Builder()
+                .setTagLibrary(AprilTagGameDatabase.getCurrentGameTagLibrary())
+                .setCameraPose(cameraPosition, cameraOrientation)
+                .build();
+
+        VisionPortal.Builder builder = new VisionPortal.Builder();
+
+        builder.setCamera(limelight);
+
+        builder.addProcessor(aprilTag);
+        visionPortal = builder.build();
+    }
+
+    public boolean tryAim(Telemetry telemetry, boolean red) {
+        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+
+        if (currentDetections.isEmpty()) {
+            telemetry.addData("Status", "No targets detected");
+            return false;
+        }
+
+        for (AprilTagDetection detection : currentDetections) {
+            if (detection instanceof AprilTagClusterDetection) {
+                AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
+
+                boolean isMyAlliance = cluster.metadata != null
+                        && cluster.metadata.name != null
+                        && (red ? cluster.metadata.name.contains("RED") : cluster.metadata.name.contains("BLUE"));
+                boolean isUpwardFacing = Math.abs(cluster.ftcPose.roll) < 90.0;
+
+                if (isMyAlliance && isUpwardFacing) {
+                    telemetry.addData("Target Cell", cluster.metadata.name);
+                    telemetry.addData("Center Offset (X, Y, Z)", "%.1f, %.1f, %.1f",
+                            cluster.ftcPose.x, cluster.ftcPose.y, cluster.ftcPose.z);
+                    telemetry.addData("Bearing / Range", "%.1f deg / %.1f in",
+                            cluster.ftcPose.bearing, cluster.ftcPose.range);
+
+                    double fixedY = cluster.ftcPose.y * Math.cos(Math.toRadians(LAUNCH_ANGLE)) - 
+                    cluster.ftcPose.z * Math.sin(2 * Math.toRadians(LAUNCH_ANGLE));
+                    double distSqrd = cluster.ftcPose.x * cluster.ftcPose.x + fixedY * fixedY;
+
+                    // inches/s^2
+                    double g = 386.088583;
+                    shooterPower = Math.sqrt((g * distSqrd / (
+                    cosSqrTerm + Math.sqrt(distSqrd) * sinTerm)));
+
+                    shooterPower = Math.max(-1.0, Math.min(1.0, Math.round(shooterPower * 100.0) / 100.0));
+
+                    setShooterVelocity(shooterPower * MAX_SHOOTER_VELOCITY);
+
+                    driveMecanum(0, 0, cluster.ftcPose.bearing, speed);
+                    return true;
+                }
+            }
+        }
+
+        telemetry.addData("Status", "No valid cluster detected");
+        return false;
+    }
+
+    public void closeVisionPortal() {
+        if (visionPortal != null) {
+            visionPortal.close();
+        }
     }
 
     public void driveMecanum(double y, double x, double rx, double speedMultiplier) {
