@@ -71,7 +71,7 @@ public class RobotHardware {
     private final double sinTerm = sinLaunchAngle * motorSpeedTerm;
 
     final private Position cameraPosition = new Position(
-            DistanceUnit.INCH, 0, 0, 0, 0);
+            DistanceUnit.INCH, -3, 0, 0, 0);
     final private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(
             AngleUnit.DEGREES, 0, -90, 0, 0);
 
