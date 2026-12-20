@@ -79,7 +79,6 @@ public class RobotHardware {
     public double speed;
 
     public void init(HardwareMap hardwareMap) {
-
         frontLeft  = hardwareMap.get(DcMotor.class, "front_left");
         frontRight = hardwareMap.get(DcMotor.class, "front_right");
         backLeft   = hardwareMap.get(DcMotor.class, "back_left");
@@ -182,14 +181,15 @@ public class RobotHardware {
 
                 if (isMyAlliance && isUpwardFacing) {
                     telemetry.addData("Target Cell", cluster.metadata.name);
-                    telemetry.addData("Center Offset (X, Y, Z)", "%.1f, %.1f, %.1f",
-                            cluster.ftcPose.x, cluster.ftcPose.y, cluster.ftcPose.z);
+                    telemetry.addData("Aim Position (X, Y, Z)", "%.1f, %.1f, %.1f",
+                            cluster.ftcPose.x + odo.getVelX(DistanceUnit.INCH), cluster.ftcPose.y + odo.getVelY(DistanceUnit.INCH), cluster.ftcPose.z);
                     telemetry.addData("Bearing / Range", "%.1f deg / %.1f in",
                             cluster.ftcPose.bearing, cluster.ftcPose.range);
 
-                    double fixedY = cluster.ftcPose.y * Math.cos(Math.toRadians(LAUNCH_ANGLE)) - 
-                    cluster.ftcPose.z * Math.sin(2 * Math.toRadians(LAUNCH_ANGLE));
-                    double distSqrd = cluster.ftcPose.x * cluster.ftcPose.x + fixedY * fixedY;
+                    double fixedX = cluster.ftcPose.x - odo.getVelX(DistanceUnit.INCH);
+                    double fixedY = cluster.ftcPose.y - odo.getVelY(DistanceUnit.INCH);
+
+                    double distSqrd = fixedX * fixedX + fixedY * fixedY;
 
                     // inches/s^2
                     double g = 386.088583;
@@ -264,7 +264,6 @@ public class RobotHardware {
 
     public double getWallPosition() { return wallPosition; }
     public double getRampPosition() { return rampPosition; }
-
     public int getFrontLeftPosition()  { return frontLeft.getCurrentPosition(); }
     public int getFrontRightPosition() { return frontRight.getCurrentPosition(); }
     public int getBackLeftPosition()   { return backLeft.getCurrentPosition(); }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:ns1="urn:oasis:names:tc:xliff:document:1.2" xmlns:ns2="http://schemas.android.com/tools">
+<resources xmlns:ns1="http://schemas.android.com/tools" xmlns:ns2="urn:oasis:names:tc:xliff:document:1.2">
     <array name="app_theme_colors">
         <item>@color/medium_light_red</item>
         <item>@color/medium_light_green</item>
@@ -499,7 +499,7 @@
     <string name="abc_searchview_description_submit">Submit query</string>
     <string name="abc_searchview_description_voice">Voice search</string>
     <string name="abc_shareactionprovider_share_with">Share with</string>
-    <string name="abc_shareactionprovider_share_with_application">Share with <ns1:g example="Mail" id="application_name">%s</ns1:g></string>
+    <string name="abc_shareactionprovider_share_with_application">Share with <ns2:g example="Mail" id="application_name">%s</ns2:g></string>
     <string name="abc_toolbar_collapse_description">Collapse</string>
     <string name="about_activity">About</string>
     <string name="about_app_version">App Version</string>
@@ -700,8 +700,8 @@
     <string name="device_name_format_ds">0000-%s-DS</string>
     <string name="device_name_format_rc">0000-%s-RC</string>
     <string name="device_type">Device Types</string>
-    <string name="dfrobot_huskylens_description" ns2:ignore="ExtraTranslation">HuskyLens Vision Sensor</string>
-    <string name="dfrobot_huskylens_name" ns2:ignore="ExtraTranslation">HuskyLens</string>
+    <string name="dfrobot_huskylens_description" ns1:ignore="ExtraTranslation">HuskyLens Vision Sensor</string>
+    <string name="dfrobot_huskylens_name" ns1:ignore="ExtraTranslation">HuskyLens</string>
     <string name="dialogEnableModifyingSettingsMessage">
         The original release of Android 6.0 has a bug preventing correct operation of the Driver
         Station app. You can work around this bug by granting the ability to "modify system settings"
@@ -1124,10 +1124,10 @@
     <string name="setWifiChannelSuccess">Changed Wi-Fi Direct channel to \'%s\'</string>
     <string name="settings_activity">Settings</string>
     <string name="settings_menu_item">Settings</string>
-    <string name="sparkfun_led_stick_description" ns2:ignore="ExtraTranslation">a SparkFun QWIIC LED Stick</string>
-    <string name="sparkfun_led_stick_name" ns2:ignore="ExtraTranslation">SparkFun QWIIC LED Stick</string>
-    <string name="sparkfun_optical_odometry_description" ns2:ignore="ExtraTranslation">a SparkFun optical odometry sensor</string>
-    <string name="sparkfun_optical_odometry_name" ns2:ignore="ExtraTranslation">SparkFun Optical Odometry Sensor</string>
+    <string name="sparkfun_led_stick_description" ns1:ignore="ExtraTranslation">a SparkFun QWIIC LED Stick</string>
+    <string name="sparkfun_led_stick_name" ns1:ignore="ExtraTranslation">SparkFun QWIIC LED Stick</string>
+    <string name="sparkfun_optical_odometry_description" ns1:ignore="ExtraTranslation">a SparkFun optical odometry sensor</string>
+    <string name="sparkfun_optical_odometry_name" ns1:ignore="ExtraTranslation">SparkFun Optical Odometry Sensor</string>
     <string name="standardWifiConnected">During FTC competitions the device should not be connected to other Wifi networks.</string>
     <string name="standard_servo_description">a servo</string>
     <string name="status_bar_notification_info_overflow">999+</string>
